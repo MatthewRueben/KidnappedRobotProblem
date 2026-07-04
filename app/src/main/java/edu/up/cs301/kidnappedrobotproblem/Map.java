@@ -1,9 +1,12 @@
 package edu.up.cs301.kidnappedrobotproblem;
 
-import android.util.Log;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 
-public class Map {
-    public enum Cell {
+public class Map implements Drawable {
+
+    public enum Cell implements Drawable {
         CHARGER (true, true),
         EMPTY   (true, false),
         BLOCKED (false, false);
@@ -14,14 +17,32 @@ public class Map {
             this.canEnter = canEnter;
             this.isCharger = isCharger;
         }
+
+        @Override
+        public void drawIn(Canvas canvas, RectF cellBounds) {
+            Paint edgePaint = new Paint();
+            edgePaint.setColor(R.color.black); // FIXME: set up cellEdge color.
+            edgePaint.setStyle(Paint.Style.STROKE); // FIXME: don't use alpha; it's causing overlapping lines to be darker.
+            edgePaint.setStrokeWidth(5f);
+
+            // TODO: set up different fill colors for empty cell, blocked cell, or charger cell (based on query of cell type).
+            Paint fillPaint = new Paint();
+            fillPaint.setColor(R.color.robotEdge);
+            fillPaint.setStyle(Paint.Style.FILL);
+
+            canvas.drawRect(cellBounds, fillPaint);
+            canvas.drawRect(cellBounds, edgePaint);
+        }
     }
 
+    private final int numCols;
+    private final int numRows;
     private final Cell[][] map;
 
     public Map() {
-        int numCols = 3;
-        int numRows = 1;
-        this.map = new Cell[numCols][numRows];
+        this.numCols = 3;
+        this.numRows = 1;
+        this.map = new Cell[this.numCols][this.numRows];
         this.map[0][0] = Cell.EMPTY;
         this.map[1][0] = Cell.CHARGER;
         this.map[2][0] = Cell.BLOCKED;
@@ -33,9 +54,9 @@ public class Map {
     }
 
     public Map(Map other) {
-        int numCols = other.map.length;
-        int numRows = other.map[0].length;
-        this.map = new Cell[numCols][numRows];
+        this.numCols = other.numCols;
+        this.numRows = other.numRows;
+        this.map = new Cell[this.numCols][this.numRows];
         for (int colIndex = 0; colIndex < numCols; colIndex++) {
             for (int rowIndex = 0; rowIndex < numRows; rowIndex++) {
                 this.map[colIndex][rowIndex] = other.map[colIndex][rowIndex];
@@ -44,6 +65,8 @@ public class Map {
     }
 
     /* Getters */
+    public int getNumCols() { return this.numCols; }
+    public int getNumRows() { return this.numRows; }
     private Cell getCellAt(Location location) {
         Cell theCell = this.map[location.colIndex][location.rowIndex];
         return theCell;
@@ -57,6 +80,60 @@ public class Map {
         Cell theCell = this.getCellAt(location);
         boolean isCharger = theCell.isCharger;
         return isCharger;
+    }
+
+    @Override
+    public void drawIn(Canvas canvas, RectF mapBounds) {
+        // Get current aspect ratios.
+        float mapBoundsWidth = mapBounds.width();
+        float mapBoundsHeight = mapBounds.height();
+        float mapBoundsCurrentAspectRatio = mapBoundsWidth / mapBoundsHeight;
+        float mapAspectRatio = (float) this.numCols / this.numRows;
+
+        // Make the bounds for the map match the actual aspect ratio of the map.
+        float newMapBoundsAspectRatio = mapAspectRatio;
+        float newMapBoundsWidth;
+        float newMapBoundsHeight;
+        RectF newMapBounds;
+        if (mapBoundsCurrentAspectRatio < mapAspectRatio) { // If the limiting factor is the *width* of the bounds for the map, ...
+            // ... reduce the height of the bounds for the map.
+            newMapBoundsWidth = mapBoundsWidth;
+            newMapBoundsHeight = mapBoundsWidth / newMapBoundsAspectRatio;
+            float mapBoundsHeightDecrease = mapBoundsHeight - newMapBoundsHeight;
+            float newMapBoundsTop = mapBounds.top + mapBoundsHeightDecrease / 2; // Lower the top.
+            float newMapBoundsBottom = mapBounds.bottom - mapBoundsHeightDecrease / 2; // Raise the bottom.
+            newMapBounds = new RectF(mapBounds.left, newMapBoundsTop, mapBounds.right, newMapBoundsBottom);
+        } else if (mapBoundsCurrentAspectRatio > mapAspectRatio) { // If the limiting factor is the *height* of the bounds for the map, ...
+            // ... reduce the width of the bounds for the map.
+            newMapBoundsWidth = newMapBoundsAspectRatio * mapBoundsHeight;
+            newMapBoundsHeight = mapBoundsHeight;
+            float mapBoundsWidthDecrease = mapBoundsWidth - newMapBoundsWidth;
+            float newMapBoundsLeft = mapBounds.left + mapBoundsWidthDecrease / 2; // Advance the left.
+            float newMapBoundsRight = mapBounds.right - mapBoundsWidthDecrease / 2; // Retreat the right.
+            newMapBounds = new RectF(newMapBoundsLeft, mapBounds.top, newMapBoundsRight, mapBounds.bottom);
+        } else { // If the two aspect ratios are equal, ...
+            newMapBoundsWidth = mapBoundsWidth;
+            newMapBoundsHeight = mapBoundsHeight;
+            newMapBounds = new RectF(mapBounds); // ... just copy the bounds for the map without modifying them.
+        }
+
+        float newMapColSize = newMapBoundsWidth / this.numCols;
+        float newMapRowSize = newMapBoundsHeight / this.numRows;
+
+        RectF currentCellBounds;
+        for (int colIndex = 0; colIndex < this.map.length; colIndex++) {
+            for (int rowIndex = 0; rowIndex < this.map[colIndex].length; rowIndex++) {
+                float currentCellLeft = newMapBounds.left + colIndex * newMapColSize;
+                float currentCellTop = newMapBounds.top + rowIndex * newMapRowSize;
+                float currentCellRight = currentCellLeft + newMapColSize;
+                float currentCellBottom = currentCellTop + newMapRowSize;
+                currentCellBounds = new RectF(currentCellLeft, currentCellTop, currentCellRight, currentCellBottom);
+
+                Cell currentCell = this.map[colIndex][rowIndex];
+
+                currentCell.drawIn(canvas, currentCellBounds);
+            }
+        }
     }
 
     /* Immutable class. */

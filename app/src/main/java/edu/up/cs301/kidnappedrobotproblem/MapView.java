@@ -31,9 +31,19 @@ public class MapView extends SurfaceView {
     public void onDraw(Canvas canvas)
     {
         if (this.gameState != null) {
-            float mapLeft = 200f;
-            float mapTop = 300f;
-            float mapCellSize = 100f;
+            float mapHorizontalMargin = 50f;
+            float mapVerticalMargin = 50f;
+            float mapLeft = 0f + mapHorizontalMargin;
+            float mapTop = 0f + mapVerticalMargin;
+            float mapCellSize = 100f; // TODO: instead, calculate this based on aspect ratio by adapting the code from Map here, and then use this map cell size for both Map and Robot without doing all the aspect ratio calcs in Map.
+
+            Map theMap = this.gameState.getMap();
+            int numColsInMap = theMap.getNumCols();
+            int numRowsInMap = theMap.getNumRows();
+            float mapRight = mapLeft + numColsInMap * mapCellSize;
+            float mapBottom = mapTop + numRowsInMap * mapCellSize;
+            RectF mapDrawBounds = new RectF(mapLeft, mapTop, mapRight, mapBottom); // TODO: consider changing to Region so we can check for overlap.
+            theMap.drawIn(canvas, mapDrawBounds);
 
             Robot theRobot = this.gameState.getRobot();
             Map.Pose robotPose = theRobot.getPose();
@@ -41,8 +51,8 @@ public class MapView extends SurfaceView {
             float robotTop = mapTop + robotPose.location.getRowIndex() * mapCellSize;
             float robotRight = robotLeft + mapCellSize;
             float robotBottom = robotTop + mapCellSize;
-            RectF robotBounds = new RectF(robotLeft, robotTop, robotRight, robotBottom);
-            this.gameState.getRobot().drawIn(canvas, robotBounds);
+            RectF robotDrawBounds = new RectF(robotLeft, robotTop, robotRight, robotBottom); // TODO: consider changing to Region so we can check for overlap.
+            theRobot.drawIn(canvas, robotDrawBounds);
 
         }
 
