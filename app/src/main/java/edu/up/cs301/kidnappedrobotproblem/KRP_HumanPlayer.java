@@ -1,11 +1,14 @@
 package edu.up.cs301.kidnappedrobotproblem;
 
 import android.graphics.Color;
-import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import edu.up.cs301.game.GameHumanPlayer;
 import edu.up.cs301.game.GameMainActivity;
@@ -27,7 +30,7 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
     private Button      forwardButton                   = null;
     private Button      turnRightButton                 = null;
 
-    private MapView mapView                         = null;
+    private List<MapView> mapViews                      = null;
 
     // the android activity that we are running
     private GameMainActivity myActivity;
@@ -37,6 +40,7 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
      */
     public KRP_HumanPlayer(String name) {
         super(name);
+        this.mapViews = new ArrayList<>();
     }
 
     /**
@@ -64,8 +68,10 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
             String history = copyOfGameState.getHistory();
             this.movementAndSensorReadoutView.setText(history);
 
-            this.mapView.receiveGameState(copyOfGameState);
-            this.mapView.invalidate();
+            for (MapView mapView : this.mapViews) {
+                mapView.receiveGameState(copyOfGameState);
+                mapView.invalidate();
+            }
         }
         else { /* E.g., NotYourTurnInfo */
             this.flash(Color.RED, 1000);
@@ -120,7 +126,17 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
         this.turnLeftButton                 = (Button)activity.findViewById(R.id.turnLeftButton);
         this.forwardButton                  = (Button)activity.findViewById(R.id.forwardButton);
         this.turnRightButton                = (Button)activity.findViewById(R.id.turnRightButton);
-        this.mapView                        = (MapView)activity.findViewById(R.id.mapView);
+        LinearLayout mapViewsLayout         = (LinearLayout)activity.findViewById(R.id.mapViewsLayout);
+
+        // Programmatically add map views.
+        this.mapViews.add(new MapWithTruePoseView(activity));
+        this.mapViews.add(new MapWithTruePoseView(activity));
+        float mapViewLayoutWeight = 1.0f / this.mapViews.size();
+        for (MapView mapView : this.mapViews) {
+            mapViewsLayout.addView(mapView);
+            LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) mapView.getLayoutParams();
+            layoutParams.weight = mapViewLayoutWeight;
+        }
 
         //Listen for button presses
         turnLeftButton.setOnClickListener(this);

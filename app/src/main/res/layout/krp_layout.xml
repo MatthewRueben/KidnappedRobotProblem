@@ -69,11 +69,17 @@
 
         </LinearLayout>
 
-        <edu.up.cs301.kidnappedrobotproblem.MapView
-            android:id="@+id/mapView"
+
+        <LinearLayout
+            android:id="@+id/mapViewsLayout"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_weight=".3" />
+            android:orientation="vertical"
+            android:layout_weight=".3">
+
+            <!-- Intentionally empty because map views are added programmatically in KRP_HumanPlayer. -->
+
+        </LinearLayout>
 
     </LinearLayout>
 
