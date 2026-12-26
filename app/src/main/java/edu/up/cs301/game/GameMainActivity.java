@@ -360,7 +360,7 @@ View.OnClickListener {
 	/**
 	 * initialize the rows in the player table
 	 */
-	protected void initTableRows() {
+	protected void initPlayerTableRows() {
 		
 		// save away the information about whether we're on the local tab;
 		// set things temporarily ab being true so that the rows end up in
@@ -369,7 +369,7 @@ View.OnClickListener {
 		config.setLocal(true);
 		
 		// put a row in the table for each player in the config
-		this.playerTable = (TableLayout) findViewById(R.id.configTableLayout);
+		this.playerTable = (TableLayout) findViewById(R.id.playerTableLayout);
 		int numPlayers = config.getNumPlayers();
 		for (int i = 0; i < numPlayers; ++i) {
 
@@ -442,7 +442,7 @@ View.OnClickListener {
 		initTabs();
 
 		// Insert a row for each player in the current config
-		initTableRows();
+		initPlayerTableRows();
 
 		// Set the remote widget data
 		initRemoteWidgets();
