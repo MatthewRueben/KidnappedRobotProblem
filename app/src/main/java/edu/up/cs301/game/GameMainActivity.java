@@ -452,7 +452,7 @@ View.OnClickListener {
 		v.setOnClickListener(this);
 		v = findViewById(R.id.saveConfigButton);
 		v.setOnClickListener(this);
-		v = findViewById(R.id.playGameButton);
+		v = findViewById(R.id.startGameButton);
 		v.setOnClickListener(this);
 
 
@@ -490,14 +490,14 @@ View.OnClickListener {
 			this.playerTable.invalidate(); // show the user the change
 		}
 
-		// Delete Player Button
-		else if (button.getId() == R.id.delPlayerButton) {
-			// Search the existing players to find out which delete button got
+		// Remove Player Button
+		else if (button.getId() == R.id.removePlayerButton) {
+			// Search the existing players to find out which remove button got
 			// clicked
-			for (int i = 0; i < this.tableRows.size(); i++) {
-				TableRow row = tableRows.get(i);
+			for (int i = 0; i < this.playerTableRows.size(); i++) {
+				TableRow row = playerTableRows.get(i);
 
-				View v = row.findViewById(R.id.delPlayerButton);
+				View v = row.findViewById(R.id.removePlayerButton);
 				if (v == button) {
 					// found it! remove from the layout and the list
 					removePlayer(row);
@@ -518,7 +518,7 @@ View.OnClickListener {
 		}
 
 		//Start Game Button
-		else if (button.getId() == R.id.playGameButton) {
+		else if (button.getId() == R.id.startGameButton) {
 			String msg = startGame();
 			if (msg != null) {
 				// we have an error message
@@ -545,14 +545,14 @@ View.OnClickListener {
 	 */
 	private void removePlayer(TableRow row) {
 		// first, make sure that we won't exceed the min number of players
-		if (this.tableRows.size() <= config.getMinPlayers()) {
+		if (this.playerTableRows.size() <= config.getMinPlayers()) {
 			MessageBox.popUpMessage("Sorry, removing a player would drop below the minimum allowed.",
 					this);
 			return;
 		}
 
 		this.playerTable.removeView(row);
-		this.tableRows.remove(row);
+		this.playerTableRows.remove(row);
 
 	}// removePlayer
 
@@ -567,7 +567,7 @@ View.OnClickListener {
 	 */
 	private TableRow addPlayer() {
 		// first, make sure that we won't exceed the max number of players
-		if (this.tableRows.size() >= config.getMaxPlayers()) {
+		if (this.playerTableRows.size() >= config.getMaxPlayers()) {
 			MessageBox.popUpMessage("Sorry, adding another player would exceed the maximum allowed.",
 					this);
 			return null;
@@ -606,12 +606,12 @@ View.OnClickListener {
 		remoteTypeSpinner.setAdapter(adapter2);
 
 		// set myself up as the button listener for the button
-		ImageButton delButton = (ImageButton) row
-				.findViewById(R.id.delPlayerButton);
-		delButton.setOnClickListener(this);
+		ImageButton removeButton = (ImageButton) row
+				.findViewById(R.id.removePlayerButton);
+		removeButton.setOnClickListener(this);
 
 		// add the row to the right lists and layout
-		this.tableRows.add(row);
+		this.playerTableRows.add(row);
 		playerTable.addView(row);
 
 		return row;
@@ -633,7 +633,7 @@ View.OnClickListener {
 		result.setLocal(tabHost.getCurrentTab() == 0);
 
 		// Retrieve the info for each player and add to the config
-		for (TableRow row : this.tableRows) {
+		for (TableRow row : this.playerTableRows) {
 			//player name
 			EditText nameEditor = (EditText) row
 					.findViewById(R.id.playerNameEditText);

@@ -24,7 +24,7 @@
             android:text="@string/save_config_as_default" />
 
         <Button
-            android:id="@+id/playGameButton"
+            android:id="@+id/startGameButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentRight="true"

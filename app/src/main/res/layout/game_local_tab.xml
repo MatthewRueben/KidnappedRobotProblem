@@ -33,7 +33,7 @@
         </LinearLayout>
 
         <TableRow
-            android:id="@+id/tableHeadingRow"
+            android:id="@+id/playerTableHeadingRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="@dimen/table_row_vert_pad" >

@@ -23,7 +23,7 @@
     <FrameLayout android:layout_height="wrap_content" >
 
         <ImageButton
-            android:id="@+id/deletePlayerButton"
+            android:id="@+id/removePlayerButton"
             android:layout_width="@dimen/del_player_button_size"
             android:layout_height="@dimen/del_player_button_size"
             android:background="@android:color/transparent"
