@@ -25,12 +25,11 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
 	/* instance variables */
 
     // These variables will reference widgets that will be modified during play
-    private TextView    movementAndSensorReadoutView    = null;
-    private Button      turnLeftButton                  = null;
-    private Button      forwardButton                   = null;
-    private Button      turnRightButton                 = null;
-
-    private List<RoomView> roomViews = null;
+    private TextView        movementAndSensorReadoutView    = null;
+    private Button          turnLeftButton                  = null;
+    private Button          forwardButton                   = null;
+    private Button          turnRightButton                 = null;
+    private List<RoomView>  roomViews                       = new ArrayList<>();
 
     // the android activity that we are running
     private GameMainActivity myActivity;
@@ -40,7 +39,6 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
      */
     public KRP_HumanPlayer(String name) {
         super(name);
-        this.roomViews = new ArrayList<>();
     }
 
     /**
@@ -113,10 +111,11 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
      * @param activity
      * 		the activity under which we are running
      */
+    @Override
     public void setAsGui(GameMainActivity activity) {
 
         // remember the activity
-        myActivity = activity;
+        this.myActivity = activity;
 
         // Load the layout resource for our GUI
         activity.setContentView(R.layout.krp_layout);
@@ -129,11 +128,14 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
         LinearLayout roomViewsLayout = (LinearLayout)activity.findViewById(R.id.roomViewsLayout);
 
         // Programmatically add room views.
-        this.roomViews.add(new MapWithTruePoseView(activity));
-        this.roomViews.add(new MapWithTruePoseView(activity));
-        float roomViewLayoutWeight = 1.0f / this.roomViews.size();
-        for (RoomView roomView : this.roomViews) {
+        KRP_MainActivity krpActivity = (KRP_MainActivity) activity;
+        List<String> roomViewNames = krpActivity.getSelectedRoomViewNames();
+        float roomViewLayoutWeight = 1.0f / roomViewNames.size();
+        for (String roomViewName : roomViewNames) {
+            RoomView roomView = RoomViewCatalog.create(roomViewName, activity);
+            this.roomViews.add(roomView);
             roomViewsLayout.addView(roomView);
+
             LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) roomView.getLayoutParams();
             layoutParams.weight = roomViewLayoutWeight;
         }

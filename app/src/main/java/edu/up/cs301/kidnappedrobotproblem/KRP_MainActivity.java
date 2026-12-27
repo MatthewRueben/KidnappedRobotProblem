@@ -2,6 +2,7 @@ package edu.up.cs301.kidnappedrobotproblem;
 
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TableLayout;
@@ -30,6 +31,7 @@ public class KRP_MainActivity extends GameMainActivity {
     TableLayout roomViewTable = null;
     ArrayList<TableRow> roomViewTableRows = new ArrayList<TableRow>();
 
+    List<String> selectedRoomViewNames = null;
 
     /**
      * Create the default configuration for this game:
@@ -139,4 +141,28 @@ public class KRP_MainActivity extends GameMainActivity {
         this.roomViewTable.removeView(row);
         this.roomViewTableRows.remove(row);
     }
+
+
+    @Override
+    public GameConfig scrapeData() {
+        GameConfig config = super.scrapeData();
+
+        KRP_GameConfig krpConfig = new KRP_GameConfig(config);
+
+        // Retrieve the info for each room view and add to the config.
+        for (TableRow row : this.roomViewTableRows) {
+            Spinner typeSpinner =
+                    (Spinner) row.findViewById(R.id.roomViewTypeSpinner);
+            String selectedRoomViewName = (String) typeSpinner.getSelectedItem();
+
+            krpConfig.addRoomViewName(selectedRoomViewName);
+        }
+
+        this.selectedRoomViewNames = krpConfig.getSelectedRoomViewNames();
+
+        return krpConfig;
+    }
+
+
+    public List<String> getSelectedRoomViewNames () { return this.selectedRoomViewNames; }
 }

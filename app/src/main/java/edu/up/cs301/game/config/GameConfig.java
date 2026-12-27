@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import edu.up.cs301.game.GameMainActivity;
 import edu.up.cs301.game.GamePlayer;
@@ -98,7 +99,25 @@ public class GameConfig {
 	 * debugging.
 	 */
 	private boolean userModifiable;
-	
+
+    /**
+     * Copy constructor.
+     */
+    public GameConfig(GameConfig source) {
+        this.availablePlayerTypes =     source.getAvailablePlayerTypes();
+        this.selectedPlayerNames =      new ArrayList<>(Arrays.asList(source.getSelectedPlayerNames()));
+        this.selectedPlayerTypes =      new ArrayList<>(Arrays.asList(source.getSelectedPlayerTypes()));
+        this.remoteSelectedPlayerType = source.getRemoteSelectedPlayerType();
+        this.isLocal =                  source.isLocal();
+        this.remoteName =               source.getRemoteName();
+        this.ipCode =                   source.getIpCode();
+        this.portNum =                  source.getPortNum();
+        this.minPlayers =               source.getMinPlayers();
+        this.maxPlayers =               source.getMaxPlayers();
+        this.gameName =                 source.getGameName();
+        this.userModifiable =           source.isUserModifiable();
+    }
+
 	/**
 	 * to create an instance of this class initial values for some instance
 	 * variables must be supplied. The constructor makes a cursory effort to
