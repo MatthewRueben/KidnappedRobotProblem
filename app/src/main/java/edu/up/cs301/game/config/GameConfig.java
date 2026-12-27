@@ -493,7 +493,7 @@ public class GameConfig {
 	 */
 	public String[] getSelectedPlayerNames() {
 		if (isLocal) {
-			return (String[]) this.selNames.toArray();
+			return this.selectedPlayerNames.toArray(String[]::new);
 		}
 		else {
 			return new String[]{remoteName};
