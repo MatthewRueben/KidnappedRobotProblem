@@ -13,6 +13,9 @@
     <string name="player_name">Player Name</string>
     <string name="player_type">Player Type</string>
     <string name="guest">Guest</string>
+    <string name="remove_room_view">Remove Room View</string>
+    <string name="add_room_view">Add Room View</string>
+    <string name="room_view_type">Room View Type</string>
     <string name="save_config_as_default">Save this Configuration as the Default</string><string name="start_the_game">Start Game!</string>
 
     <string name="dialog_continue_label">Continue Playing Game</string>

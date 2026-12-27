@@ -62,4 +62,32 @@
         android:layout_height="wrap_content"
         android:text="@string/add_player" />
 
+    <TableLayout
+        android:id="@+id/roomViewTableLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stretchColumns="*" >
+
+        <TableRow
+            android:id="@+id/roomViewTableHeadingRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/table_row_vert_pad" >
+
+            <TextView
+                android:id="@+id/roomViewTypeHeadingText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical|left"
+                android:text="@string/room_view_type"
+                android:textStyle="bold|italic" />
+        </TableRow>
+    </TableLayout>
+
+    <Button
+        android:id="@+id/addRoomViewButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/add_room_view" />
+
 </LinearLayout>

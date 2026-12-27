@@ -79,7 +79,7 @@ View.OnClickListener {
 
 	// Each of these is initialized to point to various GUI controls
 	TableLayout playerTable = null;
-	ArrayList<TableRow> tableRows = new ArrayList<TableRow>();
+	ArrayList<TableRow> playerTableRows = new ArrayList<TableRow>();
 
 	/*
 	 * ====================================================================
@@ -745,7 +745,7 @@ View.OnClickListener {
 	 * Helper-class so that we disable the name fields in the configuration
 	 * if the user has selected "Network player".
 	 */
-	private static class SpinnerListListener implements OnItemSelectedListener {
+	protected static class SpinnerListListener implements OnItemSelectedListener {
 		
 		// the textView to disable
 		private TextView correspondingTextField;

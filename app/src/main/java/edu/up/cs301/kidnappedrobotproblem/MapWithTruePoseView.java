@@ -7,13 +7,16 @@ import android.graphics.RectF;
 
 import androidx.annotation.NonNull;
 
-public class MapWithTruePoseView extends MapView {
+public class MapWithTruePoseView extends RoomView {
+
+    public static String NAME = "Map with True Pose";
 
     public MapWithTruePoseView(@NonNull Context context) {
         super(context);
 
         setBackgroundColor(Color.WHITE); // TODO: get from colors.xml.
     }
+
 
     @Override
     public void onDraw(Canvas canvas)
@@ -43,6 +46,5 @@ public class MapWithTruePoseView extends MapView {
             theRobot.drawIn(canvas, robotDrawBounds);
 
         }
-
     }
 }

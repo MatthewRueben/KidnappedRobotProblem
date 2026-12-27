@@ -30,7 +30,7 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
     private Button      forwardButton                   = null;
     private Button      turnRightButton                 = null;
 
-    private List<MapView> mapViews                      = null;
+    private List<RoomView> roomViews = null;
 
     // the android activity that we are running
     private GameMainActivity myActivity;
@@ -40,7 +40,7 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
      */
     public KRP_HumanPlayer(String name) {
         super(name);
-        this.mapViews = new ArrayList<>();
+        this.roomViews = new ArrayList<>();
     }
 
     /**
@@ -68,9 +68,9 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
             String history = copyOfGameState.getHistory();
             this.movementAndSensorReadoutView.setText(history);
 
-            for (MapView mapView : this.mapViews) {
-                mapView.receiveGameState(copyOfGameState);
-                mapView.invalidate();
+            for (RoomView roomView : this.roomViews) {
+                roomView.receiveGameState(copyOfGameState);
+                roomView.invalidate();
             }
         }
         else { /* E.g., NotYourTurnInfo */
@@ -126,16 +126,16 @@ public class KRP_HumanPlayer extends GameHumanPlayer implements OnClickListener 
         this.turnLeftButton                 = (Button)activity.findViewById(R.id.turnLeftButton);
         this.forwardButton                  = (Button)activity.findViewById(R.id.forwardButton);
         this.turnRightButton                = (Button)activity.findViewById(R.id.turnRightButton);
-        LinearLayout mapViewsLayout         = (LinearLayout)activity.findViewById(R.id.mapViewsLayout);
+        LinearLayout roomViewsLayout = (LinearLayout)activity.findViewById(R.id.roomViewsLayout);
 
-        // Programmatically add map views.
-        this.mapViews.add(new MapWithTruePoseView(activity));
-        this.mapViews.add(new MapWithTruePoseView(activity));
-        float mapViewLayoutWeight = 1.0f / this.mapViews.size();
-        for (MapView mapView : this.mapViews) {
-            mapViewsLayout.addView(mapView);
-            LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) mapView.getLayoutParams();
-            layoutParams.weight = mapViewLayoutWeight;
+        // Programmatically add room views.
+        this.roomViews.add(new MapWithTruePoseView(activity));
+        this.roomViews.add(new MapWithTruePoseView(activity));
+        float roomViewLayoutWeight = 1.0f / this.roomViews.size();
+        for (RoomView roomView : this.roomViews) {
+            roomViewsLayout.addView(roomView);
+            LinearLayout.LayoutParams layoutParams = (LinearLayout.LayoutParams) roomView.getLayoutParams();
+            layoutParams.weight = roomViewLayoutWeight;
         }
 
         //Listen for button presses

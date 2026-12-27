@@ -71,13 +71,13 @@
 
 
         <LinearLayout
-            android:id="@+id/mapViewsLayout"
+            android:id="@+id/roomViewsLayout"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:layout_weight=".3">
 
-            <!-- Intentionally empty because map views are added programmatically in KRP_HumanPlayer. -->
+            <!-- Intentionally empty because room views are added programmatically in KRP_HumanPlayer. -->
 
         </LinearLayout>
 
