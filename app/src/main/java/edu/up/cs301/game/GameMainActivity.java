@@ -72,10 +72,7 @@ View.OnClickListener {
 	// has started
 	private boolean doingConfiguration = true;
 
-	/**
-	 * contains the game configuration this activity will be used to initialize
-	 */
-	GameConfig config = null;
+	GameConfig defaultOrSavedConfig = null;
 
 	// Each of these is initialized to point to various GUI controls
 	TableLayout playerTable = null;
@@ -145,15 +142,15 @@ View.OnClickListener {
 		setContentView(R.layout.game_config_main);
 
 		// create the default configuration for this game
-		this.config = createDefaultConfig();
+		this.defaultOrSavedConfig = createDefaultConfig();
 		
 		// if there is a saved configuration, modify the default configuration accordingly
-		if (!this.config.restoreSavedConfig(saveFileName(), this)) {
+		if (!this.defaultOrSavedConfig.restoreSavedConfig(saveFileName(), this)) {
 			MessageBox.popUpMessage("Error in attempting to read game configuration file.",
 					this);
 		}
 		
-		if (this.config.isUserModifiable()) { // normal run: user has chance to modify configuration
+		if (this.defaultOrSavedConfig.isUserModifiable()) { // normal run: user has chance to modify configuration
 
 			// initialize and show the GUI that allows the user to specify the game's
 			// configuration
@@ -167,7 +164,7 @@ View.OnClickListener {
 			justStarted = false;
 		}
 		else { // special run (during debugging?): use the given configuration, unmodified
-			String msg = launchGame(this.config);
+			String msg = launchGame(this.defaultOrSavedConfig);
 			if (msg != null) {
 				// we have an error message
 				MessageBox.popUpMessage(msg, this);
@@ -280,9 +277,9 @@ View.OnClickListener {
 
 		// loop through each player
 		for (int i = 0; i < players.length; i++) {
-			String name = config.getSelName(i); // the player's name
-			GamePlayerType gpt = config.getSelType(i); // the player's type
-			GamePlayerType[] availTypes = config.getAvailTypes(); // the available player types
+			String name = config.getSelectedPlayerName(i); // the player's name
+			GamePlayerType gpt = config.getSelectedPlayerType(i); // the player's type
+			GamePlayerType[] availTypes = config.getAvailablePlayerTypes(); // the available player types
 			players[i] = gpt.createPlayer(name); // create the player
 
 			// check that the player name is legal
@@ -353,7 +350,7 @@ View.OnClickListener {
 		tabHost.addTab(remoteTabSpec);
 		
 		// make sure the current tab is the right one
-		tabHost.setCurrentTab(config.isLocal() ? 0 : 1);
+		tabHost.setCurrentTab(defaultOrSavedConfig.isLocal() ? 0 : 1);
 
 	}// initTabs
 
@@ -365,12 +362,12 @@ View.OnClickListener {
 		// save away the information about whether we're on the local tab;
 		// set things temporarily ab being true so that the rows end up in
 		// the first tab
-		boolean savedIsLocal = config.isLocal();
-		config.setLocal(true);
+		boolean savedIsLocal = defaultOrSavedConfig.isLocal();
+		defaultOrSavedConfig.setLocal(true);
 		
 		// put a row in the table for each player in the config
 		this.playerTable = (TableLayout) findViewById(R.id.playerTableLayout);
-		int numPlayers = config.getNumPlayers();
+		int numPlayers = defaultOrSavedConfig.getNumPlayers();
 		for (int i = 0; i < numPlayers; ++i) {
 
 			// add the row
@@ -379,11 +376,11 @@ View.OnClickListener {
 			// Set the player name
 			TextView playerName = (TextView) row
 					.findViewById(R.id.playerNameEditText);
-			playerName.setText(config.getSelName(i));
+			playerName.setText(defaultOrSavedConfig.getSelectedPlayerName(i));
 
 			// Set the initial selection for the spinner
-			GamePlayerType[] selTypes = config.getSelTypes(); // the player types in the config
-			GamePlayerType[] availTypes = config.getAvailTypes(); // the available player types
+			GamePlayerType[] selTypes = defaultOrSavedConfig.getSelectedPlayerTypes(); // the player types in the config
+			GamePlayerType[] availTypes = defaultOrSavedConfig.getAvailablePlayerTypes(); // the available player types
 			Spinner typeSpinner = (Spinner) row
 					.findViewById(R.id.playerTypeSpinner); // the spinner for the current player
 			// search through to find the one whose label matches; set it as the selection
@@ -401,18 +398,18 @@ View.OnClickListener {
 		}// for
 		
 		// restore the 'isLocal' property of the configuration object
-		config.setLocal(savedIsLocal);
+		defaultOrSavedConfig.setLocal(savedIsLocal);
 
 	}// initTableRows
 
 	protected void initRemoteWidgets() {
 		//Set the remote name
 		EditText remoteNameEditText = (EditText)findViewById(R.id.remoteNameEditText);
-		remoteNameEditText.setText(config.getRemoteName());
+		remoteNameEditText.setText(defaultOrSavedConfig.getRemoteName());
 
 		// index of remote player type
-		GamePlayerType remotePlayerType = config.getRemoteSelType();
-		GamePlayerType[] availTypes = config.getAvailTypes();
+		GamePlayerType remotePlayerType = defaultOrSavedConfig.getRemoteSelectedPlayerType();
+		GamePlayerType[] availTypes = defaultOrSavedConfig.getAvailablePlayerTypes();
 		Spinner remoteTypeSpinner = (Spinner)findViewById(R.id.remote_player_spinner);
 		for (int j = 0; j < availTypes.length; ++j) {
 			if (remotePlayerType.getTypeName().equals(availTypes[j].getTypeName())) {
@@ -423,7 +420,7 @@ View.OnClickListener {
 
 		//Set the IP code
 		EditText ipCodeEditText = (EditText)findViewById(R.id.remoteIPCodeEditText);
-		ipCodeEditText.setText(config.getIpCode());
+		ipCodeEditText.setText(defaultOrSavedConfig.getIpCode());
 	}
 
 	/**
@@ -432,11 +429,11 @@ View.OnClickListener {
 	 */
 	protected void initStarterGui() {
 		// do nothing without a game config
-		if (this.config == null)
+		if (this.defaultOrSavedConfig == null)
 			return;
 
 		// Set the title text using the game's name
-		this.setTitle(config.getGameName() + " Configuration");
+		this.setTitle(defaultOrSavedConfig.getGameName() + " Configuration");
 
 		// place the pages in the tabbed dialog
 		initTabs();
@@ -545,7 +542,7 @@ View.OnClickListener {
 	 */
 	private void removePlayer(TableRow row) {
 		// first, make sure that we won't exceed the min number of players
-		if (this.playerTableRows.size() <= config.getMinPlayers()) {
+		if (this.playerTableRows.size() <= defaultOrSavedConfig.getMinPlayers()) {
 			MessageBox.popUpMessage("Sorry, removing a player would drop below the minimum allowed.",
 					this);
 			return;
@@ -567,7 +564,7 @@ View.OnClickListener {
 	 */
 	private TableRow addPlayer() {
 		// first, make sure that we won't exceed the max number of players
-		if (this.playerTableRows.size() >= config.getMaxPlayers()) {
+		if (this.playerTableRows.size() >= defaultOrSavedConfig.getMaxPlayers()) {
 			MessageBox.popUpMessage("Sorry, adding another player would exceed the maximum allowed.",
 					this);
 			return null;
@@ -579,7 +576,7 @@ View.OnClickListener {
 
 		// Initialize the values in the Spinner control
 		//		GamePlayerType[] selTypes = config.getSelTypes();
-		GamePlayerType[] availTypes = config.getAvailTypes();
+		GamePlayerType[] availTypes = defaultOrSavedConfig.getAvailablePlayerTypes();
 		ArrayAdapter<CharSequence> adapter = new ArrayAdapter<CharSequence>(
 				this, android.R.layout.simple_spinner_item);
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -626,7 +623,7 @@ View.OnClickListener {
 	public GameConfig scrapeData() {
 		
 		// First make a copy of the original config without the players
-		GameConfig result = config.copyWithoutPlayers();
+		GameConfig result = defaultOrSavedConfig.copyWithoutPlayers();
 
 		// Set remote/local
 		TabHost tabHost = (TabHost)findViewById(R.id.tabHost);
@@ -656,7 +653,7 @@ View.OnClickListener {
 		//index of remote player type
 		Spinner remoteTypeSpinner = (Spinner)findViewById(R.id.remote_player_spinner);
 		int selIndex = remoteTypeSpinner.getSelectedItemPosition();
-		result.setRemoteSelType(selIndex);
+		result.setRemoteSelectedPlayerType(selIndex);
 
 		//Set the IP code
 		EditText ipCodeEditText = (EditText)findViewById(R.id.remoteIPCodeEditText);
@@ -707,7 +704,7 @@ View.OnClickListener {
 	 * @return the configuration's port number
 	 */
 	private int getPortNumber() {
-		return config.getPortNum();
+		return defaultOrSavedConfig.getPortNum();
 	}
 
 	/**

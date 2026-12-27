@@ -33,10 +33,10 @@ import edu.up.cs301.game.ProxyPlayer;
 public class GameConfig {
 
 	/** a list of all valid player types that the user chooses */
-	private GamePlayerType[] availTypes;
+	private GamePlayerType[] availablePlayerTypes;
 
 	/** a list of the names of each player */
-	private ArrayList<String> selNames = new ArrayList<String>();
+	private ArrayList<String> selectedPlayerNames = new ArrayList<String>();
 
 	/**
 	 * a list of the type of each player. Each type in the list is associated
@@ -45,12 +45,12 @@ public class GameConfig {
 	 * automatically via the {@link #addPlayer} and {@link #removePlayer}
 	 * methods.
 	 */
-	private ArrayList<GamePlayerType> selTypes = new ArrayList<GamePlayerType>();
+	private ArrayList<GamePlayerType> selectedPlayerTypes = new ArrayList<GamePlayerType>();
 	
 	/**
 	 * The player type selected in the remote player tab.
 	 */
-	private GamePlayerType remoteSelType;
+	private GamePlayerType remoteSelectedPlayerType;
 
 	/**
 	 * if set to true, indicates the game will be run on the local computer
@@ -116,7 +116,7 @@ public class GameConfig {
 	 * the available-player list. These defaults can (and probably should) be
 	 * changed by calling 'addPlayer' and 'setRemoteData'.
 	 * 
-	 * @param availTypes
+	 * @param availablePlayerTypes
 	 * 		the list of available player types (excluding the network player, which
 	 * 		is added by the constructor
 	 * @param minPlayers
@@ -128,16 +128,16 @@ public class GameConfig {
 	 * @param portNum
 	 * 		the port number used by this game for connecting over the network
 	 */
-	public GameConfig(ArrayList<GamePlayerType> availTypes, int minPlayers,
-			int maxPlayers, String gameName, int portNum) {
+	public GameConfig(ArrayList<GamePlayerType> availablePlayerTypes, int minPlayers,
+                      int maxPlayers, String gameName, int portNum) {
 		
 		// create an array to hold the available player types, including
 		// the "Network Player" that will be added
-		int arrayLength = availTypes.size()+1;
+		int arrayLength = availablePlayerTypes.size()+1;
 		GamePlayerType[] availArray = new GamePlayerType[arrayLength];
 		
 		// add the player types passed in to the constructor
-		availTypes.toArray(availArray);
+		availablePlayerTypes.toArray(availArray);
 		
 		// add the network player
 		availArray[arrayLength-1] = new GamePlayerType("Network Player") {
@@ -158,14 +158,14 @@ public class GameConfig {
 	 * 		the copy of the config
 	 */
 	public GameConfig copyWithoutPlayers() {
-		return new GameConfig(availTypes, minPlayers, maxPlayers, gameName, portNum);
+		return new GameConfig(availablePlayerTypes, minPlayers, maxPlayers, gameName, portNum);
 	}// copyWithoutPlayers
 	
 	/**
 	 * private version of the constructor, used to support the 'copyWithoutPlayers'
 	 * method
 	 * 
-	 * @param availTypes
+	 * @param availablePlayerTypes
 	 * 		the list of available player types (excluding the network player, which
 	 * 		is added by the constructor
 	 * @param minPlayers
@@ -177,18 +177,18 @@ public class GameConfig {
 	 * @param portNum
 	 * 		the port number used by this game for connecting over the network
 	 */
-	private GameConfig(GamePlayerType[] availTypes, int minPlayers,
-			int maxPlayers, String gameName, int portNum) {
+	private GameConfig(GamePlayerType[] availablePlayerTypes, int minPlayers,
+                       int maxPlayers, String gameName, int portNum) {
 		
 		// perform the initialization of the object
-		initGameConfig(availTypes, minPlayers, maxPlayers, gameName, portNum);
+		initGameConfig(availablePlayerTypes, minPlayers, maxPlayers, gameName, portNum);
 	}
 	
 	private void initGameConfig(GamePlayerType[] availTypes, int minPlayers,
 			int maxPlayers, String gameName, int portNum) {
 		
 		// initialize the instance variables from the parameters
-		this.availTypes = availTypes;
+		this.availablePlayerTypes = availTypes;
 		this.minPlayers = minPlayers;
 		this.maxPlayers = maxPlayers;
 		this.gameName = gameName;
@@ -222,7 +222,7 @@ public class GameConfig {
 	public void setRemoteData(String playerName, String ipCode, int menuIndex) {
 		this.ipCode = ipCode;
 		this.remoteName = playerName;
-		this.remoteSelType = availTypes[menuIndex];
+		this.remoteSelectedPlayerType = availablePlayerTypes[menuIndex];
 	}// setRemoteData
 	
 	/**
@@ -247,7 +247,7 @@ public class GameConfig {
 		
 		// if the player-name and player-type arrays are of different sizes, something
 		// is terribly wrong: give up
-		if (selNames.size() != selTypes.size()) {
+		if (selectedPlayerNames.size() != selectedPlayerTypes.size()) {
 			return false;
 		}
 		
@@ -261,14 +261,14 @@ public class GameConfig {
 
 			// write out player name, player type and IP code
 			oos.writeObject(remoteName);
-			oos.writeObject(remoteSelType.getTypeName());
+			oos.writeObject(remoteSelectedPlayerType.getTypeName());
 			oos.writeObject(ipCode);
 			
 			// write out the players' names
-			oos.writeObject(selNames);
+			oos.writeObject(selectedPlayerNames);
 			
 			// write out the names of the players' types
-			for (GamePlayerType gpt : selTypes) {
+			for (GamePlayerType gpt : selectedPlayerTypes) {
 				oos.writeObject(gpt.getTypeName());
 			}
 			
@@ -359,10 +359,10 @@ public class GameConfig {
 			// old information with the new
 			this.isLocal = isLocalTemp;
 			this.remoteName = nameTemp;
-			this.remoteSelType = gpt;
+			this.remoteSelectedPlayerType = gpt;
 			this.ipCode = ipTemp;
-			this.selNames = selNamesTemp;
-			this.selTypes = selTypesTemp;
+			this.selectedPlayerNames = selNamesTemp;
+			this.selectedPlayerTypes = selTypesTemp;
 			
 			// return "success"
 			return true;
@@ -413,7 +413,7 @@ public class GameConfig {
 	private GamePlayerType findPlayerType(String menuString) {
 		// search/match the available-types array, returning the
 		// corresponding GamePlayerType object
-		for (GamePlayerType gpt : availTypes) {
+		for (GamePlayerType gpt : availablePlayerTypes) {
 			if (menuString.equals(gpt.getTypeName())) {
 				return gpt;
 			}
@@ -427,8 +427,8 @@ public class GameConfig {
 	/**
 	 * @return the available player types
 	 */
-	public GamePlayerType[] getAvailTypes() {
-		return availTypes;
+	public GamePlayerType[] getAvailablePlayerTypes() {
+		return availablePlayerTypes;
 	}// getAvailTypes
 	
 	/**
@@ -458,17 +458,17 @@ public class GameConfig {
 		}
 		
 		// treat bad index as having value 0
-		if (typeIndex < 0 || typeIndex >= availTypes.length) {
+		if (typeIndex < 0 || typeIndex >= availablePlayerTypes.length) {
 			typeIndex = 0;
 		}
 
 		// don't go over the maximum
-		if (selNames.size() >= this.maxPlayers)
+		if (selectedPlayerNames.size() >= this.maxPlayers)
 			return;
 
 		// append the new values
-		selNames.add(name);
-		selTypes.add(this.availTypes[typeIndex]);
+		selectedPlayerNames.add(name);
+		selectedPlayerTypes.add(this.availablePlayerTypes[typeIndex]);
 		
 	}// addPlayer
 
@@ -482,16 +482,16 @@ public class GameConfig {
 	 */
 	public void removePlayer(int index) {
 		// catch and ignore invalid index
-		if ((index < 0) || (index >= selNames.size()))
+		if ((index < 0) || (index >= selectedPlayerNames.size()))
 			return;
 
-		this.selNames.remove(index);
+		this.selectedPlayerNames.remove(index);
 	}// removePlayer
 
 	/**
 	 * @return an array of the player names
 	 */
-	public String[] getSelNames() {
+	public String[] getSelectedPlayerNames() {
 		if (isLocal) {
 			return (String[]) this.selNames.toArray();
 		}
@@ -507,15 +507,15 @@ public class GameConfig {
 	 *            of the player whose name is wanted
 	 * @return the player's name or null if index is invalid
 	 */
-	public String getSelName(int index) {
+	public String getSelectedPlayerName(int index) {
 		if (isLocal) {
 			// if we're local, catch and ignore an invalid index;
 			// otherwise, return the appropriate player's name
-			if ((index < 0) || (index >= selNames.size())) {
+			if ((index < 0) || (index >= selectedPlayerNames.size())) {
 				return null;
 			}
 			else {
-				return this.selNames.get(index);
+				return this.selectedPlayerNames.get(index);
 			}
 		}
 		else { // we're remote: the only valid index is zero, so
@@ -536,12 +536,12 @@ public class GameConfig {
 	 * 		a local or remote game was selected
 	 * 
 	 */
-	public GamePlayerType[] getSelTypes() {
+	public GamePlayerType[] getSelectedPlayerTypes() {
 		if (isLocal) {
 			// local game: fill an array with copies of the objects in this.selTypes
-			GamePlayerType[] retVal = new GamePlayerType[selTypes.size()];
+			GamePlayerType[] retVal = new GamePlayerType[selectedPlayerTypes.size()];
 			int index = 0;
-			for (GamePlayerType gpt : this.selTypes) {
+			for (GamePlayerType gpt : this.selectedPlayerTypes) {
 				retVal[index] = (GamePlayerType) gpt.clone();
 				++index;
 			}
@@ -550,7 +550,7 @@ public class GameConfig {
 		else {
 			// remote game: create a one-element array with a clone of the remote
 			// player type
-			return new GamePlayerType[]{(GamePlayerType)remoteSelType.clone()};
+			return new GamePlayerType[]{(GamePlayerType) remoteSelectedPlayerType.clone()};
 		}
 	}// getSelTypes
 
@@ -561,22 +561,22 @@ public class GameConfig {
 	 *            of the player whose type is wanted
 	 * @return the player's name or null if index is invalid
 	 */
-	public GamePlayerType getSelType(int index) {
+	public GamePlayerType getSelectedPlayerType(int index) {
 		if (isLocal) {
 			// local game: catch and ignore invalid index;
 			// if OK, then return the appropriate object
-			if ((index < 0) || (index >= selNames.size())) {
+			if ((index < 0) || (index >= selectedPlayerNames.size())) {
 				return null;
 			}
 			else {
-				return this.selTypes.get(index);
+				return this.selectedPlayerTypes.get(index);
 			}
 		}
 		else {
 			// remote game: only legal index is 0; return element
 			// 0 or null, depending on index
 			if (index == 0) {
-				return(remoteSelType);
+				return(remoteSelectedPlayerType);
 			}
 			else {
 				return null;
@@ -613,8 +613,8 @@ public class GameConfig {
 	 * @return
 	 * 		the type of the remote player
 	 */
-	public GamePlayerType getRemoteSelType() {
-		return remoteSelType;
+	public GamePlayerType getRemoteSelectedPlayerType() {
+		return remoteSelectedPlayerType;
 	}// getRemotePlayerType
 
 	/**
@@ -635,10 +635,10 @@ public class GameConfig {
 	 * 		corresponds to the player type to which the
 	 * 		remote player is to be set
 	 */
-	public void setRemoteSelType(int idx) {
+	public void setRemoteSelectedPlayerType(int idx) {
 		// check invalid indices; then set type
-		if (idx < 0 || idx >= availTypes.length) return; 
-		remoteSelType = this.availTypes[idx];
+		if (idx < 0 || idx >= availablePlayerTypes.length) return;
+		remoteSelectedPlayerType = this.availablePlayerTypes[idx];
 	}// setRemoteSelType
 
 	/**
@@ -679,14 +679,14 @@ public class GameConfig {
 	 * 
 	 */
 	public int getNumPlayers() {
-		return isLocal ? selNames.size() : 1;
+		return isLocal ? selectedPlayerNames.size() : 1;
 	}// getNumPlayers
 
 	/**
 	 * @return the current number of player types
 	 */
-	public int getNumTypes() {
-		return isLocal ? selTypes.size() : 1;
+	public int getNumPlayerTypes() {
+		return isLocal ? selectedPlayerTypes.size() : 1;
 	}// getNumTypes
 
 	/**
