@@ -84,49 +84,19 @@ public class Map implements Drawable {
 
     @Override
     public void drawIn(Canvas canvas, RectF mapBounds) {
-        // Get current aspect ratios.
         float mapBoundsWidth = mapBounds.width();
         float mapBoundsHeight = mapBounds.height();
-        float mapBoundsCurrentAspectRatio = mapBoundsWidth / mapBoundsHeight;
-        float mapAspectRatio = (float) this.numCols / this.numRows;
 
-        // Make the bounds for the map match the actual aspect ratio of the map.
-        float newMapBoundsAspectRatio = mapAspectRatio;
-        float newMapBoundsWidth;
-        float newMapBoundsHeight;
-        RectF newMapBounds;
-        if (mapBoundsCurrentAspectRatio < mapAspectRatio) { // If the limiting factor is the *width* of the bounds for the map, ...
-            // ... reduce the height of the bounds for the map.
-            newMapBoundsWidth = mapBoundsWidth;
-            newMapBoundsHeight = mapBoundsWidth / newMapBoundsAspectRatio;
-            float mapBoundsHeightDecrease = mapBoundsHeight - newMapBoundsHeight;
-            float newMapBoundsTop = mapBounds.top + mapBoundsHeightDecrease / 2; // Lower the top.
-            float newMapBoundsBottom = mapBounds.bottom - mapBoundsHeightDecrease / 2; // Raise the bottom.
-            newMapBounds = new RectF(mapBounds.left, newMapBoundsTop, mapBounds.right, newMapBoundsBottom);
-        } else if (mapBoundsCurrentAspectRatio > mapAspectRatio) { // If the limiting factor is the *height* of the bounds for the map, ...
-            // ... reduce the width of the bounds for the map.
-            newMapBoundsWidth = newMapBoundsAspectRatio * mapBoundsHeight;
-            newMapBoundsHeight = mapBoundsHeight;
-            float mapBoundsWidthDecrease = mapBoundsWidth - newMapBoundsWidth;
-            float newMapBoundsLeft = mapBounds.left + mapBoundsWidthDecrease / 2; // Advance the left.
-            float newMapBoundsRight = mapBounds.right - mapBoundsWidthDecrease / 2; // Retreat the right.
-            newMapBounds = new RectF(newMapBoundsLeft, mapBounds.top, newMapBoundsRight, mapBounds.bottom);
-        } else { // If the two aspect ratios are equal, ...
-            newMapBoundsWidth = mapBoundsWidth;
-            newMapBoundsHeight = mapBoundsHeight;
-            newMapBounds = new RectF(mapBounds); // ... just copy the bounds for the map without modifying them.
-        }
-
-        float newMapColSize = newMapBoundsWidth / this.numCols;
-        float newMapRowSize = newMapBoundsHeight / this.numRows;
+        float mapColSize = mapBoundsWidth / this.numCols;
+        float mapRowSize = mapBoundsHeight / this.numRows;
 
         RectF currentCellBounds;
         for (int colIndex = 0; colIndex < this.map.length; colIndex++) {
             for (int rowIndex = 0; rowIndex < this.map[colIndex].length; rowIndex++) {
-                float currentCellLeft = newMapBounds.left + colIndex * newMapColSize;
-                float currentCellTop = newMapBounds.top + rowIndex * newMapRowSize;
-                float currentCellRight = currentCellLeft + newMapColSize;
-                float currentCellBottom = currentCellTop + newMapRowSize;
+                float currentCellLeft = mapBounds.left + colIndex * mapColSize;
+                float currentCellTop = mapBounds.top + rowIndex * mapRowSize;
+                float currentCellRight = currentCellLeft + mapColSize;
+                float currentCellBottom = currentCellTop + mapRowSize;
                 currentCellBounds = new RectF(currentCellLeft, currentCellTop, currentCellRight, currentCellBottom);
 
                 Cell currentCell = this.map[colIndex][rowIndex];
