@@ -22,17 +22,20 @@ public class Robot implements Drawable {
 
     @Override
     public void drawIn(Canvas canvas, RectF bounds) {
+        float robotScale = Math.min(bounds.width(), bounds.height());
+
         Paint edgePaint = new Paint();
         edgePaint.setColor(R.color.robotEdge);
         edgePaint.setStyle(Paint.Style.STROKE);
-        edgePaint.setStrokeWidth(5f);
+        edgePaint.setStrokeWidth(0.05f * robotScale);
 
         float centerX = (bounds.left + bounds.right) / 2;
         float centerY = (bounds.top + bounds.bottom) / 2;
-        canvas.drawCircle(centerX, centerY, 30f, edgePaint);
+        canvas.drawCircle(centerX, centerY, 0.30f * robotScale, edgePaint);
 
         float arcSweepDegrees = 40f;
-        canvas.drawArc(centerX - 20f, centerY - 20f, centerX + 20f, centerY + 20f, this.pose.heading.angle - (arcSweepDegrees / 2), arcSweepDegrees, false, edgePaint);
+        float arcRadius = 0.20f * robotScale;
+        canvas.drawArc(centerX - arcRadius, centerY - arcRadius, centerX + arcRadius, centerY + arcRadius, this.pose.heading.angle - (arcSweepDegrees / 2), arcSweepDegrees, false, edgePaint);
     }
 
 
